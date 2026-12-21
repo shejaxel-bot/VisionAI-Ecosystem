@@ -1,20 +1,26 @@
+
 #include "visionai/image/ImageLoader.h"
 
 #include <filesystem>
+#include <exception>
+#include <utility>
 
-#include "visionai/image/ImageLoadResult.h"
 #include "visionai/image/ImageAsset.h"
+#include "visionai/image/ImageLoadResult.h"
 
 namespace visionai::image {
 
-ImageLoadResult ImageLoader::load(const std::string& path)
+ImageLoadResult ImageLoader::load(
+    const std::string& path,
+    const ImageDecoderRegistry& registry
+)
 {
     namespace fs = std::filesystem;
 
     ImageLoadResult result;
 
     try {
-        fs::path p(path);
+        const fs::path p(path);
 
         if (!fs::exists(p)) {
             result.error = ImageError::FileNotFound;
@@ -28,9 +34,32 @@ ImageLoadResult ImageLoader::load(const std::string& path)
             return result;
         }
 
-        // No decoder implemented yet. Return UnsupportedFormat until decoders are added.
-        result.error = ImageError::UnsupportedFormat;
-        result.message = "No decoder available in this build";
+        auto decoder = registry.findDecoder(path);
+
+        if (!decoder) {
+            result.error = ImageError::UnsupportedFormat;
+            result.message = "No decoder available for file";
+            return result;
+        }
+
+        auto decoded = decoder->decode(path);
+
+        if (!decoded.success()) {
+            result.error = decoded.error == ImageError::None
+                ? ImageError::DecodeFailed
+                : decoded.error;
+
+            result.message = decoded.message.empty()
+                ? "Image decoder failed"
+                : std::move(decoded.message);
+
+            return result;
+        }
+
+        auto asset = std::make_shared<ImageAsset>(path);
+        asset->setPixelBuffer(std::move(decoded.pixelBuffer));
+
+        result.asset = std::move(asset);
         return result;
     }
     catch (const std::exception& e) {

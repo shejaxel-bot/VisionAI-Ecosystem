@@ -5,14 +5,26 @@ project(VisionAICoreTests LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(PixelBufferTests tests/PixelBufferTests.cpp)
+add_executable(PixelBufferTests PixelBufferTests.cpp)
 target_link_libraries(PixelBufferTests PRIVATE visionai_core)
 add_test(NAME PixelBufferTests COMMAND PixelBufferTests)
 
-add_executable(ImageAssetTests tests/ImageAssetTests.cpp)
+add_executable(ImageAssetTests ImageAssetTests.cpp)
 target_link_libraries(ImageAssetTests PRIVATE visionai_core)
 add_test(NAME ImageAssetTests COMMAND ImageAssetTests)
 
-add_executable(BrightnessOperationTests tests/BrightnessOperationTests.cpp)
+add_executable(BrightnessOperationTests BrightnessOperationTests.cpp)
 target_link_libraries(BrightnessOperationTests PRIVATE visionai_core)
 add_test(NAME BrightnessOperationTests COMMAND BrightnessOperationTests)
+
+add_executable(EditGraphTests EditGraphTests.cpp)
+target_link_libraries(EditGraphTests PRIVATE visionai_core)
+add_test(NAME EditGraphTests COMMAND EditGraphTests)
+
+add_executable(ImageDecoderRegistryTests ImageDecoderRegistryTests.cpp)
+target_link_libraries(ImageDecoderRegistryTests PRIVATE visionai_core)
+add_test(NAME ImageDecoderRegistryTests COMMAND ImageDecoderRegistryTests)
+
+add_executable(ImageLoaderTests ImageLoaderTests.cpp)
+target_link_libraries(ImageLoaderTests PRIVATE visionai_core)
+add_test(NAME ImageLoaderTests COMMAND ImageLoaderTests)
