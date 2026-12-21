@@ -120,6 +120,7 @@ void testDataAccess()
     data[3] = 255;
 
     const PixelBuffer& constBuffer = buffer;
+
     const auto* readOnlyData = constBuffer.data();
 
     assert(readOnlyData[0] == 10);
